@@ -1,0 +1,2563 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SICAD · Sistema Integral de Control Administrativo y Datos</title>
+  <meta name="author" content="Marco Avila">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,300;1,400&display=swap&family=Syne:wght@400;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn-uicons.flaticon.com/uicons-regular-rounded/css/uicons-regular-rounded.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --bg: #121212;
+      --bg2: #1F1F1E;
+      --surface: #1F1F1E;
+      --surface2: #1F1F1E;
+      --border: #6b6b6b;
+      --border2: #dadada;
+      --accent: #0a5cb8;
+      --accent2: #0a5cb8;
+      --danger: #dc2d48;
+      --warn: #e29300;
+      --green: #19bc80;
+      --purple: #8b5cf6;
+      --text: #fff;
+      --text-dim: #d8d8d8;
+      --text-bright: #e8f0f8;
+      --font-ui: 'Plus Jakarta Sans', sans-serif;
+      --font-display: 'Plus Jakarta Sans', sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      height: 100%;
+      overflow: hidden;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-ui);
+      font-size: 14px;
+    }
+
+    /* ═══════════════════════════════════
+   LOGIN SCREEN
+   AUTHOR MARCO AVILA
+   ═══════════════════════════════════ */
+    #login-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--bg);
+      overflow: hidden;
+    }
+
+    .login-bg {
+      position: absolute;
+      inset: 0;
+    }
+
+    .login-grid {
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 229, 184, 0.03) 1px, transparent 1px);
+      background-size: 60px 60px;
+      mask-image: radial-gradient(ellipse 80% 80% at 50% 50%, black 0%, transparent 100%);
+    }
+
+    .login-box {
+      position: relative;
+      z-index: 2;
+      width: 420px;
+      background: var(--surface);
+      border: 1px solid var(--border2);
+      border-radius: 12px;
+      padding: 48px 40px;
+      box-shadow: 0 0 80px rgba(255, 255, 255, 0.06), 0 40px 80px rgba(0, 0, 0, 0.5);
+    }
+
+    .login-logo {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 15px;
+      justify-content: center;
+    }
+
+    .login-logo-text {
+      font-family: var(--font-display);
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--text-bright);
+      line-height: 1.1;
+    }
+
+    .login-logo-sub {
+      font-size: 10px;
+      color: var(--text-dim);
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+
+    .login-title {
+      font-family: var(--font-display);
+      font-size: 22px;
+      font-weight: 600;
+      color: var(--text-bright);
+      padding-bottom: 10px;
+      text-align: center;
+    }
+
+    .login-sub {
+      font-size: 12px;
+      color: var(--text-dim);
+      margin-bottom: 32px;
+    }
+
+    .form-group {
+      margin-bottom: 18px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--text-dim);
+      margin-bottom: 8px;
+    }
+
+    .form-input {
+      width: 100%;
+      padding: 12px 16px;
+      background: var(--bg2);
+      border: 1px solid var(--border2);
+      border-radius: 8px;
+      color: var(--text-bright);
+      font-family: var(--font-mono);
+      font-size: 13px;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .form-input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(0, 229, 184, 0.08);
+    }
+
+    .btn-login {
+      width: 100%;
+      padding: 14px;
+      background: linear-gradient(135deg, var(--border2), #fff);
+      border: none;
+      border-radius: 8px;
+      color: #000;
+      font-family: var(--font-display);
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      cursor: pointer;
+      margin-top: 8px;
+      transition: transform 0.15s, box-shadow 0.2s;
+    }
+
+    .btn-login:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 8px 24px rgba(255, 255, 255, 0.25);
+    }
+
+    .login-hint {
+      margin-top: 16px;
+      text-align: center;
+      font-size: 11px;
+      color: var(--text-dim);
+    }
+
+    .login-hint span {
+      color: var(--accent);
+    }
+
+    .login-hint p {
+      color: #385574;
+      font-size: 11px;
+      font-style: italic;
+    }
+
+    .login-error {
+      background: rgba(255, 61, 90, 0.1);
+      border: 1px solid rgba(255, 61, 90, 0.3);
+      border-radius: 6px;
+      padding: 10px 14px;
+      font-size: 12px;
+      color: var(--danger);
+      margin-bottom: 16px;
+      display: none;
+    }
+
+    /* ═══════════════════════════════════
+   APP SHELL
+   AUTHOR MARCO AVILA
+   ═══════════════════════════════════ */
+    #app {
+      display: none;
+      height: 100vh;
+      flex-direction: row;
+    }
+
+    /* SIDEBAR */
+    .sidebar {
+      width: 240px;
+      flex-shrink: 0;
+      background: var(--bg2);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    .sidebar-header {
+      padding: 10px 20px 20px;
+      height: 4em;
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .sidebar-logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .sidebar-logo-icon {
+      width: 34px;
+      height: 34px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-display);
+      font-size: 13px;
+      font-weight: 800;
+      color: #000;
+    }
+
+    .sidebar-logo-name {
+      font-family: var(--font-display);
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-bright);
+    }
+
+    .sidebar-logo-ver {
+      font-size: 9px;
+      color: var(--text-dim);
+      letter-spacing: 0.1em;
+      margin-top: 1px;
+    }
+
+    .sidebar-nav {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px 0;
+    }
+
+    .nav-section-label {
+      font-size: 9px;
+      text-transform: uppercase;
+      letter-spacing: 0.15em;
+      color: var(--text-dim);
+      padding: 0 8px;
+      margin: 16px 0 6px;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+      font-size: 13px;
+      color: var(--text);
+      margin-bottom: 2px;
+      border: 1px solid transparent;
+      border-radius: 0;
+    }
+
+    .nav-item:hover {
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    .nav-item.active {
+      background: rgba(231, 231, 231, 0.08);
+      color: var(--accent);
+      border-radius: 0;
+    }
+
+    .nav-item .nav-icon {
+      width: 18px;
+      text-align: center;
+      font-size: 15px;
+      flex-shrink: 0;
+    }
+
+    .nav-badge {
+      margin-left: auto;
+      background: var(--danger);
+      color: #fff;
+      font-size: 9px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 10px;
+    }
+
+    .nav-badge.warn {
+      background: var(--warn);
+      color: #000;
+    }
+
+    .nav-badge.green {
+      background: var(--green);
+      color: #000;
+    }
+
+    .sidebar-user {
+      padding: 16px 20px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .user-avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, var(--accent2), var(--purple));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 700;
+      color: #fff;
+      flex-shrink: 0;
+    }
+
+    .user-name {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-bright);
+    }
+
+    .user-role {
+      font-size: 10px;
+      color: var(--text-dim);
+    }
+
+    .btn-logout {
+      margin-left: auto;
+      background: none;
+      border: none;
+      color: var(--text-dim);
+      cursor: pointer;
+      font-size: 15px;
+      transition: color 0.2s;
+    }
+
+    .btn-logout:hover {
+      color: var(--danger);
+    }
+
+    /* MAIN */
+    .main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      background: #F5F7FB;
+    }
+
+    .topbar {
+      height: 56px;
+      flex-shrink: 0;
+      background: var(--bg2);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      padding: 0 28px;
+      gap: 16px;
+    }
+
+    .topbar-title {
+      font-family: var(--font-display);
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text-bright);
+    }
+
+    .topbar-sub {
+      font-size: 11px;
+      color: var(--text-dim);
+      margin-left: 4px;
+    }
+
+    .topbar-right {
+      margin-left: auto;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .topbar-period {
+      background: rgba(0, 229, 184, 0.08);
+      border: 1px solid rgba(0, 229, 184, 0.2);
+      border-radius: 6px;
+      padding: 5px 12px;
+      font-size: 11px;
+      color: var(--accent);
+      font-family: var(--font-mono);
+    }
+
+    .topbar-badge {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 6px var(--green);
+    }
+
+    .content {
+      flex: 1;
+      overflow-y: auto;
+      padding: 28px;
+    }
+
+    /* ═══════════════════════════════════
+   COMPONENTS
+   AUTHOR MARCO AVILA
+   ═══════════════════════════════════ */
+    .page {
+      display: none;
+    }
+
+    .page.active {
+      display: block;
+    }
+
+    /* KPI GRID */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .kpi-card {
+      background: #fff;
+      border: 1px solid var(--border2);
+      border-radius: 10px;
+      padding: 20px;
+      position: relative;
+      overflow: hidden;
+      cursor: default;
+      transition: border-color 0.2s, transform 0.15s;
+    }
+
+    .kpi-card:hover {
+      transform: translateY(-2px);
+    }
+
+    .kpi-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      border-radius: 10px 10px 0 0;
+    }
+
+    .kpi-card.c-accent::before {
+      background: var(--accent);
+    }
+
+    .kpi-card.c-green::before {
+      background: var(--green);
+    }
+
+    .kpi-card.c-danger::before {
+      background: var(--danger);
+    }
+
+    .kpi-card.c-warn::before {
+      background: var(--warn);
+    }
+
+    .kpi-card.c-purple::before {
+      background: var(--purple);
+    }
+
+    .kpi-card.c-blue::before {
+      background: var(--accent2);
+    }
+
+    .kpi-label {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: #121212;
+      margin-bottom: 10px;
+    }
+
+    .kpi-value {
+      font-family: var(--font-display);
+      font-size: 28px;
+      font-weight: 700;
+      color: #121212;
+      margin-bottom: 4px;
+    }
+
+    .kpi-sub {
+      font-size: 11px;
+      color: #121212;
+    }
+
+    .kpi-delta {
+      font-size: 11px;
+      margin-top: 6px;
+    }
+
+    .kpi-delta.up {
+      color: var(--green);
+    }
+
+    .kpi-delta.down {
+      color: var(--danger);
+    }
+
+    .kpi-delta.warn {
+      color: var(--warn);
+    }
+
+    /* CARDS */
+    .card {
+      background: #fff;
+      border: 1px solid var(--border2);
+      border-radius: 10px;
+      padding: 20px;
+      margin-bottom: 20px;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 18px;
+    }
+
+    .card-title {
+      font-family: var(--font-display);
+      font-size: 14px;
+      font-weight: 600;
+      color: #121212;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card-title::before {
+      content: '';
+      display: inline-block;
+      width: 3px;
+      height: 16px;
+      background: var(--accent);
+      border-radius: 2px;
+    }
+
+    /* BUTTONS */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 18px;
+      border-radius: 8px;
+      font-family: var(--font-ui);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+      transition: all 0.15s;
+    }
+
+    .btn-primary {
+      background: var(--accent2);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: var(--green);
+      color: #fff;
+      box-shadow: 0 4px 16px rgba(0, 229, 184, 0.25);
+    }
+
+    .btn-secondary {
+      background: var(--accent2);
+      color: #fff;
+      border: 1px solid var(--accent2);
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--green);
+      color: #fff;
+    }
+
+    .btn-danger {
+      background: rgba(255, 61, 90, 0.12);
+      color: var(--danger);
+      border: 1px solid rgba(255, 61, 90, 0.3);
+    }
+
+    .btn-danger:hover {
+      background: rgba(255, 61, 90, 0.2);
+    }
+
+    .btn-sm {
+      padding: 6px 12px;
+      font-size: 11px;
+    }
+
+    .btn-sm:hover {
+      background: var(--green);
+      color: #fff;
+      box-shadow: 0 4px 16px rgba(0, 229, 184, 0.25);
+    }
+
+    .btn-icon {
+      padding: 8px;
+      border-radius: 6px;
+      background: var(--surface2);
+      border: 1px solid var(--border2);
+      color: var(--text);
+      cursor: pointer;
+      transition: all 0.15s;
+      font-size: 15px;
+    }
+
+    .btn-icon:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    /* TABLE */
+    .table-wrap {
+      overflow-x: auto;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+
+    thead th {
+      background: var(--surface2);
+      padding: 10px 14px;
+      text-align: left;
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--text-dim);
+      border-bottom: 1px solid var(--border2);
+      white-space: nowrap;
+    }
+
+    tbody td {
+      padding: 10px 14px;
+      border-bottom: 1px solid rgba(24, 32, 53, 0.8);
+      color: var(--text);
+      vertical-align: middle;
+      color: #000;
+    }
+
+    tbody tr:hover td {
+      background: rgba(0, 229, 184, 0.02);
+    }
+
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    .td-num {
+      text-align: right;
+      font-family: var(--font-mono);
+      font-size: 11px;
+    }
+
+    .td-accent {
+      color: var(--accent);
+    }
+
+    .td-green {
+      color: var(--green);
+    }
+
+    .td-danger {
+      color: var(--danger);
+    }
+
+    .td-warn {
+      color: var(--warn);
+    }
+
+    .td-dim {
+      color: #121212;
+      ;
+    }
+
+    /* BADGES */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 10px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 4px;
+    }
+
+    .badge-A {
+      background: rgba(0, 208, 132, 0.12);
+      color: var(--green);
+      border: 1px solid rgba(0, 208, 132, 0.25);
+    }
+
+    .badge-B {
+      background: rgba(0, 153, 255, 0.12);
+      color: var(--accent2);
+      border: 1px solid rgba(0, 153, 255, 0.25);
+    }
+
+    .badge-C {
+      background: rgba(255, 61, 90, 0.12);
+      color: var(--danger);
+      border: 1px solid rgba(255, 61, 90, 0.25);
+    }
+
+    .badge-ok {
+      background: rgba(0, 208, 132, 0.12);
+      color: var(--green);
+      border: 1px solid rgba(0, 208, 132, 0.25);
+    }
+
+    .badge-pending {
+      background: rgba(255, 176, 32, 0.12);
+      color: var(--warn);
+      border: 1px solid rgba(255, 176, 32, 0.25);
+    }
+
+    .badge-enrolled {
+      background: rgba(0, 229, 184, 0.1);
+      color: var(--accent);
+      border: 1px solid rgba(0, 229, 184, 0.2);
+    }
+
+    /* SEARCH */
+    .search-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: #F5F7FB;
+      border: 1px solid var(--border2);
+      border-radius: 8px;
+      padding: 8px 14px;
+      transition: border-color 0.2s;
+    }
+
+    .search-bar:focus-within {
+      border-color: var(--accent);
+    }
+
+    .search-bar input {
+      background: none;
+      border: none;
+      outline: none;
+      color: var(--bg);
+      font-family: var(--font-ui);
+      font-size: 13px;
+      flex: 1;
+    }
+
+    .search-bar input::placeholder {
+      color: #9b9b9b;
+    }
+
+    /* PROGRESS */
+    .progress-wrap {
+      background: rgba(255, 255, 255, 0.06);
+      border-radius: 4px;
+      height: 8px;
+      overflow: hidden;
+    }
+
+    .progress-bar {
+      height: 100%;
+      border-radius: 4px;
+      transition: width 0.8s ease;
+    }
+
+    /* ENROLLMENT MODULE */
+    .enroll-layout {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+
+    .enroll-step {
+      background: #fff;
+      border: 1px solid var(--border2);
+      border-radius: 10px;
+      padding: 20px;
+    }
+
+    .step-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .step-num {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--accent);
+      color: #fff;
+      font-weight: 700;
+      font-size: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .step-num.done {
+      background: var(--green);
+    }
+
+    .step-num.pending {
+      background: var(--surface);
+      border: 2px solid var(--border2);
+      color: #fff;
+    }
+
+    .step-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: #121212;
+    }
+
+    .step-sub {
+      font-size: 11px;
+      color: #121212;
+    }
+
+    .camera-box {
+      aspect-ratio: 4/3;
+      background: #F5F7FB;
+      border: 2px dashed var(--border2);
+      border-radius: 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      cursor: pointer;
+      transition: border-color 0.2s, background 0.2s;
+      margin-bottom: 14px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .camera-box:hover {
+      border-color: var(--accent);
+      background: rgba(0, 229, 184, 0.02);
+    }
+
+    .camera-box.captured {
+      border-color: var(--green);
+      border-style: solid;
+    }
+
+    .camera-placeholder {
+      font-size: 40px;
+      opacity: 0.3;
+    }
+
+    .camera-label {
+      font-size: 12px;
+      color: #1F1F1E;
+    }
+
+    .fingerprint-box {
+      height: 120px;
+      background: #F5F7FB;
+      border: 2px dashed var(--border2);
+      border-radius: 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      cursor: pointer;
+      transition: all 0.2s;
+      margin-bottom: 14px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .fingerprint-box:hover {
+      border-color: var(--accent);
+      background: rgba(0, 229, 184, 0.02);
+    }
+
+    .fingerprint-box.scanning {
+      border-color: var(--accent);
+      border-style: solid;
+      animation: pulse-border 1s infinite;
+    }
+
+    .fingerprint-box.captured {
+      border-color: var(--green);
+      border-style: solid;
+    }
+
+    @keyframes pulse-border {
+
+      0%,
+      100% {
+        box-shadow: 0 0 0 0 rgba(0, 229, 184, 0.3);
+      }
+
+      50% {
+        box-shadow: 0 0 0 8px rgba(0, 229, 184, 0);
+      }
+    }
+
+    .fp-icon {
+      font-size: 36px;
+      transition: transform 0.3s;
+    }
+
+    .fingerprint-box.scanning .fp-icon {
+      transform: scale(1.1);
+    }
+
+    .fp-scan-line {
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--accent), transparent);
+      animation: scan-line 1.5s ease-in-out infinite;
+      display: none;
+    }
+
+    .fingerprint-box.scanning .fp-scan-line {
+      display: block;
+    }
+
+    @keyframes scan-line {
+      0% {
+        top: 10%;
+        opacity: 1;
+      }
+
+      100% {
+        top: 90%;
+        opacity: 0;
+      }
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .form-group-sm {
+      margin-bottom: 0;
+    }
+
+    .form-label-sm {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: #121212;
+      margin-bottom: 5px;
+      display: block;
+    }
+
+    .form-input-sm {
+      width: 100%;
+      padding: 9px 12px;
+      background: #F5F7FB;
+      border: 1px solid var(--border2);
+      border-radius: 6px;
+      color: #121212;
+      font-family: var(--font-ui);
+      font-size: 12px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .form-input-sm:focus {
+      border-color: var(--accent);
+    }
+
+    select.form-input-sm option {
+      background: #fff;
+    }
+
+    /* FIRMA MODULE */
+    .firma-header {
+      background: #fff;
+      border: 1px solid #dadada;
+      border-radius: 10px;
+      padding: 20px;
+      margin-bottom: 20px;
+    }
+
+    .firma-stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    .firma-stat {
+      text-align: center;
+      padding: 12px;
+      background: #fff;
+      border-radius: 8px;
+      border: 1px solid #dadada;
+    }
+
+    .firma-stat-val {
+      font-family: var(--font-display);
+      font-size: 22px;
+      font-weight: 700;
+    }
+
+    .firma-stat-lab {
+      font-size: 10px;
+      color: #121212;
+      margin-top: 3px;
+    }
+
+    .validate-box {
+      background: #F5F7FB;
+      border: 2px dashed var(--border2);
+      border-radius: 12px;
+      padding: 28px;
+      text-align: center;
+      margin-bottom: 20px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .validate-box:hover {
+      border-color: var(--accent);
+      background: rgba(0, 229, 184, 0.02);
+    }
+
+    .validate-box.validating {
+      border-color: var(--green);
+      border-style: solid;
+      animation: pulse-border 1s infinite;
+    }
+
+    .validate-box.success {
+      border-color: var(--green);
+      border-style: solid;
+      background: rgba(0, 208, 132, 0.04);
+    }
+
+    .validate-box.error {
+      border-color: var(--danger);
+      border-style: solid;
+      background: rgba(255, 61, 90, 0.04);
+    }
+
+    /* REPORTE */
+    .dept-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .dept-row:last-child {
+      border-bottom: none;
+    }
+
+    .dept-name {
+      flex: 1;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--accent);
+    }
+
+    .dept-bars {
+      flex: 2;
+      display: flex;
+      gap: 4px;
+      align-items: center;
+    }
+
+    .dept-bar-wrap {
+      flex: 1;
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 3px;
+      height: 6px;
+      overflow: hidden;
+    }
+
+    .dept-nums {
+      display: flex;
+      gap: 16px;
+      flex-shrink: 0;
+    }
+
+    .dept-num {
+      font-size: 11px;
+      font-family: var(--font-mono);
+      text-align: right;
+      width: 40px;
+    }
+
+    /* CHART CONTAINERS */
+    .chart-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .chart-box {
+      background: #fff;
+      border: 1px solid var(--border2);
+      border-radius: 10px;
+      padding: 20px;
+    }
+
+    .chart-box.full {
+      grid-column: 1/-1;
+    }
+
+    .chart-title {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: #121212;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .chart-title::before {
+      content: '';
+      width: 3px;
+      height: 12px;
+      background: var(--accent);
+      border-radius: 2px;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    canvas {
+      max-height: 200px;
+    }
+
+    /* ALERT */
+    .alert {
+      border-radius: 8px;
+      padding: 12px 16px;
+      margin-bottom: 16px;
+      font-size: 12px;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .alert-warn {
+      background: rgba(255, 176, 32, 0.08);
+      border: 1px solid rgba(255, 176, 32, 0.25);
+      color: #e29300;
+    }
+
+    .alert-danger {
+      background: rgba(255, 61, 90, 0.08);
+      border: 1px solid rgba(255, 61, 90, 0.25);
+      color: #dc2d48;
+    }
+
+    .alert-success {
+      background: rgba(0, 208, 132, 0.08);
+      border: 1px solid rgba(0, 208, 132, 0.25);
+      color: #19bc80;
+    }
+
+    /* NOTIFICATION */
+    .notif {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      z-index: 999;
+      background: var(--surface2);
+      border: 1px solid var(--border2);
+      border-radius: 10px;
+      padding: 14px 18px;
+      max-width: 320px;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+      display: none;
+      animation: slide-in 0.3s ease;
+    }
+
+    .notif.show {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    @keyframes slide-in {
+      from {
+        transform: translateY(20px);
+        opacity: 0;
+      }
+
+      to {
+        transform: translateY(0);
+        opacity: 1;
+      }
+    }
+
+    .notif-icon {
+      font-size: 20px;
+      flex-shrink: 0;
+    }
+
+    .notif-text {
+      font-size: 12px;
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    .notif-title {
+      font-weight: 600;
+      color: var(--text-bright);
+      margin-bottom: 2px;
+      font-size: 13px;
+    }
+
+    /* FINGERPRINT SVG ANIMATION */
+    .fp-svg {
+      width: 40px;
+      height: 40px;
+      opacity: 0.6;
+      transition: opacity 0.3s;
+    }
+
+    .fingerprint-box.captured .fp-svg {
+      opacity: 1;
+    }
+
+    /* EMPLOYEE CARD POPUP */
+    .emp-result {
+      background: var(--surface2);
+      border: 1px solid var(--green);
+      border-radius: 10px;
+      padding: 18px;
+      margin-top: 16px;
+      display: none;
+    }
+
+    .emp-result.show {
+      display: flex;
+      gap: 16px;
+      align-items: center;
+    }
+
+    .emp-avatar {
+      width: 52px;
+      height: 52px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-display);
+      font-size: 18px;
+      font-weight: 700;
+      color: #000;
+      flex-shrink: 0;
+    }
+
+    .emp-info {
+      flex: 1;
+    }
+
+    .emp-name {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-bright);
+      margin-bottom: 2px;
+    }
+
+    .emp-meta {
+      font-size: 11px;
+      color: var(--text-dim);
+    }
+
+    .emp-id {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--accent);
+    }
+
+    /* SCROLLBAR */
+    ::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: var(--border2);
+      border-radius: 3px;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background: var(--text-dim);
+    }
+
+    /* TABS */
+    .tabs {
+      display: flex;
+      gap: 4px;
+      margin-bottom: 20px;
+      background: var(--border);
+      border-radius: 8px;
+      padding: 4px;
+    }
+
+    .tab {
+      padding: 8px 16px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-dim);
+      transition: all 0.15s;
+    }
+
+    .tab.active {
+      background: var(--surface);
+      color: var(--text-bright);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
+    }
+
+    .tab:hover:not(.active) {
+      color: var(--text);
+    }
+
+    /* EMPTY STATE */
+    .empty-state {
+      text-align: center;
+      padding: 40px;
+      color: var(--text-dim);
+    }
+
+    .empty-state .empty-icon {
+      font-size: 36px;
+      margin-bottom: 12px;
+      opacity: 0.4;
+    }
+
+    .empty-state p {
+      font-size: 13px;
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- ═══════════════ LOGIN ═══════════════ -->
+  <div id="login-screen">
+    <div class="login-bg"></div>
+    <div class="login-grid"></div>
+    <div class="login-box">
+      <div class="login-logo"><img src="logosicad.png" alt="Logo SICAD" style="width:60px;height:auto;"
+          alt="Logo SICAD">
+        <div>
+        </div>
+      </div>
+      <div class="login-title">LOG IN</div>
+      <div class="login-error" id="login-error">Credenciales incorrectas. Intente de nuevo.</div>
+      <div class="form-group">
+        <label class="form-label">Usuario</label>
+        <input class="form-input" id="login-user" type="text" placeholder="usuario@sspm.gob.mx"
+          value="marcooravila@gmail.com">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Contraseña</label>
+        <input class="form-input" id="login-pass" type="password" placeholder="••••••••" value="sicad2025">
+      </div>
+      <button class="btn-login" onclick="doLogin()">Ingresar al Sistema</button>
+      <div class="login-hint"> <span>DEV BY LIC. MARCO AVILA • 2026</span></div>
+      <div class="login-hint">
+        <p> The information displayed in this file is entirely fictional and is used solely for demonstration and
+          development purposes, in order to protect personal data and the institution's confidential information. Any
+          resemblance to real data is purely coincidental.</span>
+      </div>
+      <div class="login-hint"> <img src="bannerssp.png" alt="Logo SICAD" style="width:200px;height:auto;"
+          alt="Logo SICAD"></div>
+    </div>
+  </div>
+
+  <!-- ═══════════════ APP ═══════════════ -->
+  <div id="app">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <div class="sidebar-logo">
+          <div class="sidebar-logo"><img src="Logosicadc.png" alt="Logo SICAD" style="width: 50%;height:auto;"
+              alt="Logo SICAD"></div>
+          <div>
+          </div>
+        </div>
+      </div>
+      <nav class="sidebar-nav">
+        <div class="nav-section-label">Principal</div>
+        <div class="nav-item active" onclick="showPage('dashboard',this)">
+          <span class="nav-icon"> <i class="fi fi-rr-apps"></i> </span> Dashboard Admin
+        </div>
+
+        <div class="nav-section-label">Módulos</div>
+        <div class="nav-item" onclick="showPage('enrolamiento',this)">
+          <span class="nav-icon"><i class="fi fi-rr-user-add"></i></span> Enrolamiento
+          <span class="nav-badge warn" id="badge-enrol">165</span>
+        </div>
+        <div class="nav-item" onclick="showPage('firmas',this)">
+          <span class="nav-icon"><i class="fi fi-rr-edit"></i></span> Periodo de Firmas
+          <span class="nav-badge green" id="badge-firmas">Activo</span>
+        </div>
+        <div class="nav-item" onclick="showPage('auditoria',this)">
+          <span class="nav-icon"><i class="fi fi-rr-search"></i></span> Auditoría Cruzada
+          <span class="nav-badge" id="badge-audit">509</span>
+        </div>
+        <div class="nav-item" onclick="showPage('reporte',this)">
+          <span class="nav-icon"><i class="fi fi-rr-document"></i></span> Reporte por Área
+        </div>
+
+        <div class="nav-section-label">Sistema</div>
+        <div class="nav-item" onclick="showPage('expedientes',this)">
+          <span class="nav-icon"><i class="fi fi-rr-ballot"></i></span> Expedientes
+        </div>
+      </nav>
+      <div class="sidebar-user">
+        <div class="user-avatar">MA</div>
+        <div>
+          <div class="user-name">Lic. Marco Avila</div>
+          <div class="user-role">Administrador</div>
+        </div>
+        <button class="btn-logout" onclick="doLogout()" title="Cerrar sesión"><i class="fi fi-rr-power"></i></button>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main">
+      <div class="topbar">
+        <div>
+          <span class="topbar-title" id="page-title">Dashboard</span>
+          <span class="topbar-sub" id="page-sub"></span>
+        </div>
+        <div class="topbar-right">
+          <div class="topbar-badge"></div>
+          <span style="font-size:11px;color:var(--text-dim);">Sistema en línea</span>
+        </div>
+      </div>
+
+      <div class="content">
+
+        <!-- ════ DASHBOARD ════ -->
+        <div class="page active" id="page-dashboard">
+          <div class="kpi-grid">
+            <div class="kpi-card c-accent">
+              <div class="kpi-label">Total Plantilla</div>
+              <div class="kpi-value">2,117</div>
+              <div class="kpi-sub">Elementos registrados en nómina</div>
+            </div>
+            <div class="kpi-card c-green">
+              <div class="kpi-label">Enrolados con Biométrico</div>
+              <div class="kpi-value">1,952</div>
+              <div class="kpi-sub">92.2% de la plantilla</div>
+              <div class="kpi-delta up">↑ +48 este mes</div>
+            </div>
+            <div class="kpi-card c-warn">
+              <div class="kpi-label">Sin Datos Biométricos</div>
+              <div class="kpi-value">165</div>
+              <div class="kpi-sub">7.8% pendiente de enrolamiento</div>
+              <div class="kpi-delta warn">Requieren acción</div>
+            </div>
+            <div class="kpi-card c-danger">
+              <div class="kpi-label">Anomalías Tipo C · Jun</div>
+              <div class="kpi-value">509</div>
+              <div class="kpi-sub">Firmas papel sin respaldo SICAD</div>
+              <div class="kpi-delta up">↓ −190 vs Mayo (−27.2%)</div>
+            </div>
+          </div>
+
+          <div class="kpi-grid">
+            <div class="kpi-card c-accent">
+              <div class="kpi-label">Masa Salarial Mensual</div>
+              <div class="kpi-value">$12.28M</div>
+              <div class="kpi-sub">MXN · nómina activa</div>
+            </div>
+            <div class="kpi-card c-green">
+              <div class="kpi-label">Recuperación Erario Q2</div>
+              <div class="kpi-value">$232K</div>
+              <div class="kpi-sub">MXN · descuentos Tipo B aplicados</div>
+              <div class="kpi-delta up">↑ Acumulado Abr–Jun 2025</div>
+            </div>
+            <div class="kpi-card c-blue">
+              <div class="kpi-label">Tasa Verificable Jun</div>
+              <div class="kpi-value">70.0%</div>
+              <div class="kpi-sub">Tipo A · biometría + papel</div>
+              <div class="kpi-delta up">↑ +15pp vs Mayo</div>
+            </div>
+            <div class="kpi-card c-purple">
+              <div class="kpi-label">Descuento Unitario</div>
+              <div class="kpi-value">$466</div>
+              <div class="kpi-sub">MXN por ausencia Tipo B</div>
+              <div class="kpi-delta">Aplicado siguiente quincena</div>
+            </div>
+          </div>
+
+          <div class="chart-grid">
+            <div class="chart-box">
+              <div class="chart-title">Enrolados vs Sin Biométrico</div>
+              <canvas id="ch-enrol"></canvas>
+            </div>
+            <div class="chart-box">
+              <div class="chart-title">Composición de Firmas — Junio 2025</div>
+              <canvas id="ch-firmas"></canvas>
+            </div>
+            <div class="chart-box">
+              <div class="chart-title">Evolución Anomalías Tipo C — Abr a Jun 2025</div>
+              <canvas id="ch-trend"></canvas>
+            </div>
+            <div class="chart-box">
+              <div class="chart-title">Recuperación del Erario por Mes (MXN)</div>
+              <canvas id="ch-recup"></canvas>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">Últimas Anomalías Tipo C Detectadas — Junio 2025</div>
+              <button class="btn btn-secondary btn-sm"
+                onclick="showPage('auditoria', document.querySelector('[onclick*=auditoria]'))">Ver todas →</button>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>ID Empleado</th>
+                    <th>Nombre</th>
+                    <th>Área</th>
+                    <th>Periodo</th>
+                    <th>Tipo</th>
+                    <th>Estado</th>
+                  </tr>
+                </thead>
+                <tbody id="dash-anomalias"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- ════ ENROLAMIENTO ════ -->
+        <div class="page" id="page-enrolamiento">
+          <div class="alert alert-warn">⚠ <div><strong>165 elementos pendientes de enrolamiento biométrico.</strong> Sin
+              registro de huella e imagen, el empleado no puede ser validado en el módulo de firmas y su papeleta
+              quedará sin respaldo SICAD.</div>
+          </div>
+
+          <div class="enroll-layout">
+            <!-- PANEL IZQUIERDO: FORMULARIO -->
+            <div>
+              <div class="card">
+                <div class="card-header">
+                  <div class="card-title">Nuevo Enrolamiento</div>
+                </div>
+
+                <div class="form-row">
+                  <div class="form-group-sm">
+                    <label class="form-label-sm">Número de Empleado</label>
+                    <input class="form-input-sm" id="enr-id" type="text" placeholder="SSP0001">
+                  </div>
+                  <div class="form-group-sm">
+                    <label class="form-label-sm">CURP</label>
+                    <input class="form-input-sm" id="enr-curp" type="text" placeholder="AAAA000000XXXXXX00">
+                  </div>
+                </div>
+                <div class="form-row">
+                  <div class="form-group-sm">
+                    <label class="form-label-sm">Nombre(s)</label>
+                    <input class="form-input-sm" id="enr-nombre" type="text" placeholder="Nombre completo">
+                  </div>
+                  <div class="form-group-sm">
+                    <label class="form-label-sm">Área</label>
+                    <select class="form-input-sm" id="enr-area">
+                      <option value="">Seleccionar área...</option>
+                      <option>DIR. POLICIA PREVENTIVA AUXILIAR</option>
+                      <option>DEPTO. OPERATIVO POL. PREVENTIVA</option>
+                      <option>DEPTO. OPERATIVIDAD VIAL</option>
+                      <option>DIR. PROTECCIÓN Y ASIST. TURÍSTICA</option>
+                      <option>SECTOR 2</option>
+                      <option>SECTOR 3</option>
+                      <option>COORDINACIÓN ADMINISTRATIVA</option>
+                      <option>DIRECCIÓN GENERAL</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="form-row">
+                  <div class="form-group-sm">
+                    <label class="form-label-sm">Categoría</label>
+                    <select class="form-input-sm" id="enr-cat">
+                      <option>POLICIA</option>
+                      <option>POLICIA AUXILIAR</option>
+                      <option>POLICIA 3o</option>
+                      <option>POLICIA 2o</option>
+                      <option>POLICIA 1o</option>
+                      <option>OFICIAL</option>
+                      <option>SUBOFICIAL</option>
+                      <option>ADMINISTRATIVO A</option>
+                      <option>AUXILIAR ADMINISTRATIVO</option>
+                    </select>
+                  </div>
+                  <div class="form-group-sm">
+                    <label class="form-label-sm">Sueldo Mensual (MXN)</label>
+                    <input class="form-input-sm" id="enr-sueldo" type="number" placeholder="5800.00">
+                  </div>
+                </div>
+                <div style="margin-top:4px;margin-bottom:16px;font-size:11px;color:#121212;">
+                  Adjuntar: INE original + Gafete institucional (validación cruzada obligatoria)
+                </div>
+                <div style="display:flex;gap:8px;">
+                  <label style="flex:1;">
+                    <div class="form-label-sm" style="margin-bottom:5px;">INE (frente)</div>
+                    <input type="file" accept="image/*" style="display:none" id="ine-file"
+                      onchange="previewDoc(this,'ine-prev')">
+                    <div class="btn btn-secondary btn-sm" style="width:100%;justify-content:center;"
+                      onclick="document.getElementById('ine-file').click()"> <i class="fi fi-rr-id-badge"></i> Cargar
+                      INE</div>
+                  </label>
+                  <label style="flex:1;">
+                    <div class="form-label-sm" style="margin-bottom:5px;">Gafete</div>
+                    <input type="file" accept="image/*" style="display:none" id="gafete-file"
+                      onchange="previewDoc(this,'gafete-prev')">
+                    <div class="btn btn-secondary btn-sm" style="width:100%;justify-content:center;"
+                      onclick="document.getElementById('gafete-file').click()"> <i class="fi fi-rr-id-badge"></i> Cargar
+                      Gafete</div>
+                  </label>
+                </div>
+              </div>
+            </div>
+
+            <!-- PANEL DERECHO: BIOMETRÍA -->
+            <div>
+              <div class="enroll-step">
+                <div class="step-header">
+                  <div class="step-num" id="step1-num">1</div>
+                  <div>
+                    <div class="step-title">Captura Fotográfica</div>
+                    <div class="step-sub">Foto digital del rostro en el momento del enrolamiento</div>
+                  </div>
+                </div>
+                <div class="camera-box" id="camera-box" onclick="capturePhoto()">
+                  <div id="camera-content">
+                    <div style="font-size:38px;color:#1F1F1E; text-align:center;" id="fp-icon"> <i
+                        class="fi fi-rr-camera"></i></i></div>
+                    <div class="camera-label">Clic para activar cámara</div>
+                  </div>
+                </div>
+                <button class="btn btn-secondary btn-sm" id="retake-btn"
+                  style="display:none;width:100%;justify-content:center;margin-bottom:8px;" onclick="resetPhoto()">↺
+                  Retomar foto</button>
+              </div>
+
+              <div class="enroll-step" style="margin-top:12px;">
+                <div class="step-header">
+                  <div class="step-num pending" id="step2-num">2</div>
+                  <div>
+                    <div class="step-title">Lectura de Huella Dactilar</div>
+                    <div class="step-sub">Pulgar e índice</div>
+                  </div>
+                </div>
+                <div class="fingerprint-box" id="fp-box" onclick="scanFingerprint()">
+                  <div class="fp-scan-line"></div>
+                  <div style="font-size:38px;color:#1F1F1E;" id="fp-icon"> <i class="fi fi-rr-fingerprint"></i></div>
+                  <div style="font-size:11px;color:#1F1F1E;" id="fp-label">Clic para escanear huella</div>
+                </div>
+                <div id="fp-result"
+                  style="display:none;font-size:11px;color:var(--green);text-align:center;margin-bottom:12px;">✓ Huella
+                  capturada — Hash: <span id="fp-hash" style="font-family:var(--font-mono);"></span></div>
+              </div>
+
+              <button class="btn btn-primary" style="width:100%; justify-content:center; margin:12px 0 12px 0;"
+                onclick="saveEnrollment()">
+                Registrar Enrolamiento Biométrico
+              </button>
+            </div>
+          </div>
+
+          <!-- TABLA PENDIENTES -->
+          <div class="card" style="margin: 0;">
+            <div class="card-header">
+              <div class="card-title">Pendientes de Enrolamiento (165)</div>
+              <div class="search-bar" style="width:280px;">
+                <span><i class="fi fi-rr-search" style="color:#1F1F1E;"></i></span>
+                <input type="text" placeholder="Buscar por nombre o área..." oninput="filterPending(this.value)">
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>ID</th>
+                    <th>Nombre</th>
+                    <th>Área</th>
+                    <th>Categoría</th>
+                    <th>Sueldo</th>
+                    <th>Acción</th>
+                  </tr>
+                </thead>
+                <tbody id="pending-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- ════ PERIODO DE FIRMAS ════ -->
+        <div class="page" id="page-firmas">
+          <div class="firma-header">
+            <div style="display:flex;align-items:center;justify-content:space-between;">
+              <div>
+                <div style="font-family:var(--font-display);font-size:16px;font-weight:700;color:var(--bg);">Periodo
+                  Activo: <span style="color:var(--accent);">Quincena 2 · Junio 2025</span></div>
+                <div style="font-size:11px;color:var(--bg);margin-top:3px;">Fecha límite de validación: 30 Jun 2025 ·
+                  Mesa 1 y Mesa 2 operando</div>
+              </div>
+              <div style="display:flex;gap:8px;">
+                <button class="btn btn-secondary btn-sm"><i class="fi fi-rr-calendar"></i> Cambiar periodo</button>
+                <button class="btn btn-primary btn-sm" onclick="exportReport()">⬇ Exportar reporte</button>
+              </div>
+            </div>
+            <div class="firma-stats">
+              <div class="firma-stat">
+                <div class="firma-stat-val" style="color:var(--green);" id="fs-A">1,481</div>
+                <div class="firma-stat-lab" style="color:var(--bg);">Tipo A · Verificados</div>
+              </div>
+              <div class="firma-stat">
+                <div class="firma-stat-val" style="color:var(--accent2);" id="fs-B">127</div>
+                <div class="firma-stat-lab" style="color:var(--bg);">Tipo B · Ausentes</div>
+              </div>
+              <div class="firma-stat">
+                <div class="firma-stat-val" style="color:var(--danger);" id="fs-C">509</div>
+                <div class="firma-stat-lab" style="color:var(--bg);">Tipo C · Anomalías</div>
+              </div>
+              <div class="firma-stat">
+                <div class="firma-stat-val" style="color:var(--text-dim);">2,117</div>
+                <div class="firma-stat-lab" style="color:var(--bg);">Total plantilla</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- VALIDACION BIOMETRICA -->
+          <div style="display:grid;grid-template-columns:1fr 1.4fr;gap:20px;">
+            <div>
+              <div class="card">
+                <div class="card-header">
+                  <div class="card-title">Validación Biométrica</div>
+                </div>
+                <div class="validate-box" id="val-box" onclick="validateEmployee()">
+                  <div style="font-size:42px;margin-bottom:10px;color:#1F1F1E;" id="fp-icon"><i
+                      class="fi fi-rr-fingerprint"></i></div>
+                  <div style="font-size:13px;font-weight:600;color:#1F1F1E;" id="val-title">Colocar dedo en lector</div>
+                  <div style="font-size:11px;color:#1F1F1E;margin-top:4px;" id="val-sub">El sistema identificará al
+                    empleado automáticamente</div>
+                </div>
+                <div class="emp-result" id="emp-result">
+                  <div class="emp-avatar" id="emp-avatar">?</div>
+                  <div class="emp-info">
+                    <div class="emp-name" id="emp-name">—</div>
+                    <div class="emp-meta" id="emp-meta">—</div>
+                    <div class="emp-id" id="emp-id">—</div>
+                  </div>
+                  <div>
+                    <button class="btn btn-primary btn-sm" onclick="confirmFirma()">✓ Confirmar</button>
+                  </div>
+                </div>
+                <div id="val-error" style="display:none;margin-top:12px;" class="alert alert-danger">
+                  ⚠ Identidad no encontrada. El empleado no está en la base biométrica del sistema.
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <div class="card">
+                <div class="card-header">
+                  <div class="card-title">Registro del Periodo</div>
+                  <div class="search-bar" style="width:220px;">
+                    <span><i class="fi fi-rr-search" style="color:#1F1F1E;"></i></span>
+                    <input type="text" placeholder="Buscar empleado..." oninput="filterFirmas(this.value)">
+                  </div>
+                </div>
+                <div class="tabs">
+                  <div class="tab active" onclick="filterByTipo('all',this)">Todos</div>
+                  <div class="tab" onclick="filterByTipo('A',this)">Tipo A ✓</div>
+                  <div class="tab" onclick="filterByTipo('B',this)">Tipo B</div>
+                  <div class="tab" onclick="filterByTipo('C',this)">Tipo C ⚠</div>
+                </div>
+                <div class="table-wrap" style="max-height:340px;overflow-y:auto;">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>ID</th>
+                        <th>Nombre</th>
+                        <th>Área</th>
+                        <th>Tipo</th>
+                        <th>Hora</th>
+                      </tr>
+                    </thead>
+                    <tbody id="firmas-tbody"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ════ AUDITORIA ════ -->
+        <div class="page" id="page-auditoria">
+          <div class="alert alert-danger">🚨 <div><strong>509 anomalías Tipo C activas en Junio 2025.</strong> Estas
+              firmas existen en la papeleta física del Ayuntamiento pero <strong>no tienen respaldo biométrico en
+                SICAD</strong>. Solo pueden ser generadas por acción del operador de mesa. Expedientes disponibles para
+              el Órgano Interno de Control.</div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">Auditoría Cruzada — Sistema vs. Papeleta</div>
+              <div style="display:flex;gap:8px;align-items:center;">
+                <select class="form-input-sm" style="width:180px;" onchange="filterAudit(this.value)">
+                  <option value="all">Todos los tipos</option>
+                  <option value="A">Tipo A — Verificado</option>
+                  <option value="B">Tipo B — Ausente</option>
+                  <option value="C">Tipo C — Anomalía</option>
+                </select>
+                <select class="form-input-sm" style="width:200px;" onchange="filterAuditArea(this.value)"
+                  id="audit-area-select">
+                  <option value="all">Todas las áreas</option>
+                </select>
+                <button class="btn btn-secondary btn-sm" onclick="exportReport()">⬇ CSV</button>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th>ID</th>
+                    <th>Nombre</th>
+                    <th>Área</th>
+                    <th>Categoría</th>
+                    <th>Sueldo</th>
+                    <th>Biométrico</th>
+                    <th>Papel</th>
+                    <th>Tipo</th>
+                    <th>Descuento</th>
+                  </tr>
+                </thead>
+                <tbody id="audit-tbody"></tbody>
+              </table>
+            </div>
+            <div
+              style="padding:12px 16px;border-top:1px solid var(--border);font-size:11px;color:var(--bg2);display:flex;justify-content:space-between;">
+              <span id="audit-count">Mostrando registros...</span>
+              <span style="color:var(--accent);">Fuente: SICAD v2.0 · Junio 2025</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- ════ REPORTE ════ -->
+        <div class="page" id="page-reporte">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;">
+            <div>
+              <div style="font-family:var(--font-display);font-size:16px;font-weight:700;color:var(--bg);">Reporte por
+                Área — Junio 2025</div>
+              <div style="font-size:11px;color:var(--bg);">Totales de enrolamiento, validaciones y anomalías por unidad
+                administrativa</div>
+            </div>
+            <button class="btn btn-primary" onclick="exportReport()">⬇ Descargar Reporte CSV</button>
+          </div>
+
+          <div class="kpi-grid" style="margin-bottom:20px;">
+            <div class="kpi-card c-accent">
+              <div class="kpi-label">Áreas registradas</div>
+              <div class="kpi-value">24</div>
+              <div class="kpi-sub">Unidades en la plantilla</div>
+            </div>
+            <div class="kpi-card c-danger">
+              <div class="kpi-label">Total Anomalías Jun</div>
+              <div class="kpi-value">509</div>
+              <div class="kpi-sub">Tipo C en el periodo</div>
+            </div>
+            <div class="kpi-card c-green">
+              <div class="kpi-label">Total Descuentos Jun</div>
+              <div class="kpi-value">$59,182</div>
+              <div class="kpi-sub">MXN recuperados (Tipo B)</div>
+            </div>
+            <div class="kpi-card c-warn">
+              <div class="kpi-label">Sin Biométrico</div>
+              <div class="kpi-value">165</div>
+              <div class="kpi-sub">No pueden validarse en SICAD</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">Detalle por Área</div>
+              <div class="tabs" style="margin:0;">
+                <div class="tab active" onclick="sortReport('anomalias',this)">Por Anomalías</div>
+                <div class="tab" onclick="sortReport('masa',this)">Por Masa Salarial</div>
+                <div class="tab" onclick="sortReport('headcount',this)">Por Headcount</div>
+              </div>
+            </div>
+            <div id="report-body"></div>
+          </div>
+        </div>
+
+        <!-- ════ EXPEDIENTES ════ -->
+        <div class="page" id="page-expedientes">
+          <div style="display:flex;gap:12px;margin-bottom:20px;align-items:center;">
+            <div class="search-bar" style="flex:1;">
+              <span><i class="fi fi-rr-search" style="color:#1F1F1E;"></i></span>
+              <input type="text" placeholder="Buscar por nombre, ID o área..." oninput="filterExpedientes(this.value)"
+                id="exp-search">
+            </div>
+            <select class="form-input-sm" style="width:200px;" onchange="filterExpedientesTipo(this.value)">
+              <option value="all">Todos</option>
+              <option value="true">Con biométrico</option>
+              <option value="false">Sin biométrico</option>
+            </select>
+          </div>
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">Expedientes Digitales — Plantilla SSP Acapulco</div>
+              <span style="font-size:11px;color:var(--text-dim);" id="exp-count">2,117 registros</span>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>ID</th>
+                    <th>Nombre</th>
+                    <th>Área</th>
+                    <th>Categoría</th>
+                    <th>Tipo</th>
+                    <th>Sueldo</th>
+                    <th>Ingreso</th>
+                    <th>Biométrico</th>
+                  </tr>
+                </thead>
+                <tbody id="exp-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+      </div><!-- /content -->
+    </main>
+  </div><!-- /app -->
+
+  <!-- NOTIFICATION -->
+  <div class="notif" id="notif">
+    <span class="notif-icon" id="fp-icon"><i class="fi fi-rr-checkbox"></i></span>
+    <div class="notif-text">
+      <div class="notif-title" id="notif-title"></div>
+      <div id="notif-body"></div>
+    </div>
+  </div>
+
+  <script>
+    // ══════════════════════════════════════
+    // DATA
+    // ══════════════════════════════════════
+    const MASA = 12284709.31;
+    const N = 2117;
+    const DESCUENTO = 466;
+
+    // Generate employees from real data distribution
+    const AREAS = [
+      'DIR. POLICIA PREVENTIVA AUXILIAR', 'DEPTO. OPERATIVO POL. PREVENTIVA', 'DEPTO. OPERATIVIDAD VIAL',
+      'DIR. PROTECCIÓN Y ASIST. TURÍSTICA', 'SECTOR 2', 'SECTOR 3', 'SECTOR 1',
+      'COORDINACIÓN ADMINISTRATIVA', 'DIRECCIÓN GENERAL', 'CENATEM',
+      'UNIDAD DE INVESTIGACIÓN', 'DEPTO. ADIESTRAMIENTO', 'BANDA DE GUERRA',
+      'AYUDANTÍA PRESIDENCIA', 'ÁREA JURÍDICA', 'SERVICIOS GENERALES',
+      'DEPTO. ARMERÍA', 'SECTOR 4', 'SECTOR 5', 'DEPTO. COMUNICACIONES',
+      'POLICÍA TURÍSTICA NORTE', 'POLICÍA TURÍSTICA SUR', 'ATENCIÓN CIUDADANA', 'DEPTO. VIALIDAD'
+    ];
+    const CATS = ['POLICIA', 'POLICIA AUXILIAR', 'POLICIA 3o', 'POLICIA 2o', 'POLICIA 1o',
+      'OFICIAL', 'SUBOFICIAL', 'ADMINISTRATIVO A', 'AUXILIAR ADMINISTRATIVO', 'DIRECTOR'];
+    const NOMBRES_P = ['JOSE', 'JUAN', 'CARLOS', 'MIGUEL', 'LUIS', 'JORGE', 'ANTONIO', 'PEDRO', 'ROBERTO', 'ALEJANDRO', 'DANIEL', 'MARIO', 'DAVID', 'SERGIO', 'RAFAEL'];
+    const APELLIDOS = ['GARCIA', 'MARTINEZ', 'LOPEZ', 'HERNANDEZ', 'GONZALEZ', 'PEREZ', 'RODRIGUEZ', 'SANCHEZ', 'RAMIREZ', 'FLORES', 'TORRES', 'JIMENEZ', 'MORALES', 'MENDOZA', 'VEGA', 'CASTRO', 'REYES', 'ORTIZ', 'GUTIERREZ', 'CHAVEZ'];
+    const SUELDOS_DIST = [5059, 5200, 5400, 5675, 5734, 6200, 7500, 9000, 12000, 21138];
+
+    function rng(seed) { let x = seed * 16807 % 2147483647; return (x - 1) / 2147483646; }
+    function pick(arr, s) { return arr[Math.floor(rng(s) * arr.length)]; }
+
+    let employees = [];
+    for (let i = 0; i < N; i++) {
+      const s = i * 7 + 1;
+      const sueldo_idx = Math.floor(rng(s * 3) * (SUELDOS_DIST.length));
+      const base = SUELDOS_DIST[sueldo_idx];
+      const sueldo = +(base + (rng(s * 5) - 0.5) * 300).toFixed(2);
+      const cat = pick(CATS, s * 2);
+      const area = pick(AREAS, s * 11);
+      const enrolled = rng(s * 13) < 0.922;
+      const year = 2000 + Math.floor(rng(s * 17) * 22);
+      const month = 1 + Math.floor(rng(s * 19) * 12);
+      const day = 1 + Math.floor(rng(s * 23) * 28);
+      employees.push({
+        id: `SSP${String(i + 1).padStart(4, '0')}`,
+        nombre: `${pick(NOMBRES_P, s * 3)} ${pick(APELLIDOS, s * 5)} ${pick(APELLIDOS, s * 7)}`,
+        area, cat, sueldo,
+        tipo: cat.includes('POLICIA') || cat.includes('OFICIAL') || cat.includes('ASISTENTE') ? 'Operativo' : 'Administrativo',
+        enrolled,
+        ingreso: `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`,
+        firma_tipo: !enrolled ? 'sin_bio' : (rng(s * 29) < 0.70 ? 'A' : rng(s * 29) < 0.82 ? 'B' : 'C'),
+        hora: `${8 + Math.floor(rng(s * 31) * 9)}:${String(Math.floor(rng(s * 37) * 60)).padStart(2, '0')}`
+      });
+    }
+
+    // App state
+    let currentFilter = 'all';
+    let currentAuditFilter = 'all';
+    let currentAuditArea = 'all';
+    let expFilter = 'all';
+    let expSearch = '';
+    let photoOk = false;
+    let fpOk = false;
+
+    // ══════════════════════════════════════
+    // AUTH
+    // ══════════════════════════════════════
+    function doLogin() {
+      const u = document.getElementById('login-user').value;
+      const p = document.getElementById('login-pass').value;
+      if (u === 'marcooravila@gmail.com' && p === 'sicad2025') {
+        document.getElementById('login-screen').style.opacity = '0';
+        document.getElementById('login-screen').style.transition = 'opacity 0.4s';
+        setTimeout(() => {
+          document.getElementById('login-screen').style.display = 'none';
+          const app = document.getElementById('app');
+          app.style.display = 'flex';
+          initApp();
+        }, 400);
+      } else {
+        document.getElementById('login-error').style.display = 'block';
+      }
+    }
+    function doLogout() {
+      document.getElementById('app').style.display = 'none';
+      document.getElementById('login-screen').style.display = 'flex';
+      document.getElementById('login-screen').style.opacity = '1';
+    }
+    document.getElementById('login-pass').addEventListener('keydown', e => { if (e.key === 'Enter') doLogin(); });
+
+    // ══════════════════════════════════════
+    // NAVIGATION
+    // ══════════════════════════════════════
+    const pageTitles = {
+      dashboard: ['Dashboard Admin', 'Control de Nómina · SSP Acapulco'],
+      enrolamiento: ['Módulo de Enrolamiento'],
+      firmas: ['Periodo de Firmas'],
+      auditoria: ['Auditoría Cruzada'],
+      reporte: ['Reporte por Área'],
+      expedientes: ['Expedientes Digitales'],
+    };
+    function showPage(id, el) {
+      document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+      document.getElementById('page-' + id).classList.add('active');
+      document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+      if (el) el.classList.add('active');
+      const t = pageTitles[id] || [id, ''];
+      document.getElementById('page-title').textContent = t[0];
+      document.getElementById('page-sub').textContent = t[1];
+    }
+
+    // ══════════════════════════════════════
+    // INIT
+    // ══════════════════════════════════════
+    function initApp() {
+      initCharts();
+      initDashAnomalias();
+      initPending();
+      initFirmas();
+      initAudit();
+      initReport();
+      initExpedientes();
+    }
+
+    // ══════════════════════════════════════
+    // CHARTS
+    // ══════════════════════════════════════
+    const C = { accent: '#00e5b8', accent2: '#0099ff', danger: '#dc2d48', warn: '#ffb020', green: '#00d084', purple: '#8b5cf6', text: '#4a6480', grid: 'rgba(24,32,53,0.8)' };
+    Chart.defaults.color = C.text;
+    Chart.defaults.font.family = 'Space Grotesk, sans-serif';
+    Chart.defaults.font.size = 10;
+    const tt = { backgroundColor: '#0c1220', borderColor: '#1f2d47', borderWidth: 1, titleColor: '#e8f0f8', bodyColor: C.text };
+
+    function initCharts() {
+      // Enrolados
+      new Chart(document.getElementById('ch-enrol'), {
+        type: 'doughnut',
+        data: {
+          labels: ['Enrolados (1,952)', 'Sin biométrico (165)'],
+          datasets: [{ data: [1952, 165], backgroundColor: ['#19bc80', '#ffb020'], borderColor: '#fff', borderWidth: 3 }]
+        },
+        options: { responsive: true, maintainAspectRatio: true, plugins: { legend: { display: true, position: 'bottom', labels: { color: C.text, font: { size: 10 } } }, tooltip: tt } }
+      });
+      // Firmas Jun
+      new Chart(document.getElementById('ch-firmas'), {
+        type: 'doughnut',
+        data: {
+          labels: ['Tipo A — Verificado (1,481)', 'Tipo B — Ausente (127)', 'Tipo C — Anomalía (509)'],
+          datasets: [{ data: [1481, 127, 509], backgroundColor: ['#19bc80', '#0a5cb8', '#dc2d48'], borderColor: '#fff', borderWidth: 3 }]
+        },
+        options: { responsive: true, maintainAspectRatio: true, plugins: { legend: { display: true, position: 'bottom', labels: { color: C.text, font: { size: 10 } } }, tooltip: tt } }
+      });
+      // Trend anomalias
+      new Chart(document.getElementById('ch-trend'), {
+        type: 'line',
+        data: {
+          labels: ['Abril 2025\n(estimado)', 'Mayo 2025', 'Junio 2025'],
+          datasets: [
+            { label: 'Tipo C (Anomalías)', data: [169, 699, 509], borderColor: C.danger, backgroundColor: C.danger + '18', borderWidth: 2.5, pointBackgroundColor: C.danger, pointRadius: 6, tension: 0.2, fill: true },
+            { label: 'Tipo A (Verificados %)', data: [86.5, 55, 70], borderColor: C.green, backgroundColor: 'transparent', borderWidth: 1.5, borderDash: [4, 3], pointRadius: 4, tension: 0.2, yAxisID: 'y2' },
+          ]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: true, plugins: { legend: { display: true, position: 'bottom', labels: { color: C.text, font: { size: 10 } } }, tooltip: tt },
+          scales: {
+            x: { grid: { color: C.grid }, ticks: { color: C.text } },
+            y: { grid: { color: C.grid }, ticks: { color: C.text }, title: { display: true, text: 'Casos', color: C.text } },
+            y2: { position: 'right', grid: { display: false }, ticks: { callback: v => v + '%', color: C.green }, min: 40, max: 100 }
+          }
+        }
+      });
+      // Recuperacion
+      new Chart(document.getElementById('ch-recup'), {
+        type: 'bar',
+        data: {
+          labels: ['Abril 2025', 'Mayo 2025', 'Junio 2025'],
+          datasets: [{ data: [54522, 118364, 59182], backgroundColor: [C.accent + '66', C.accent + 'cc', C.accent + '88'], borderColor: C.accent, borderWidth: 1.5, borderRadius: 6 }]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: true, plugins: { legend: { display: false }, tooltip: tt },
+          scales: { x: { grid: { color: C.grid }, ticks: { color: C.text } }, y: { grid: { color: C.grid }, ticks: { callback: v => '$' + v.toLocaleString(), color: C.text } } }
+        }
+      });
+    }
+
+    // ══════════════════════════════════════
+    // DASHBOARD ANOMALIAS
+    // ══════════════════════════════════════
+    function initDashAnomalias() {
+      const anomalias = employees.filter(e => e.firma_tipo === 'C').slice(0, 8);
+      const tb = document.getElementById('dash-anomalias');
+      tb.innerHTML = anomalias.map(e => `
+    <tr>
+      <td class="td-accent" style="font-family:var(--font-mono);font-size:11px;">${e.id}</td>
+      <td style="font-weight:500;">${e.nombre}</td>
+      <td class="td-dim" style="font-size:11px;">${e.area.substring(0, 28)}</td>
+      <td class="td-dim">Jun 2025</td>
+      <td><span class="badge badge-C">⚠ Tipo C</span></td>
+      <td><span class="badge badge-pending">Pendiente OIC</span></td>
+    </tr>`).join('');
+    }
+
+    // ══════════════════════════════════════
+    // ENROLAMIENTO
+    // ══════════════════════════════════════
+    let pendingAll = employees.filter(e => !e.enrolled);
+    function initPending() { renderPending(pendingAll.slice(0, 30)); }
+    function filterPending(q) {
+      const f = q.toLowerCase();
+      renderPending(pendingAll.filter(e => e.nombre.toLowerCase().includes(f) || e.area.toLowerCase().includes(f)).slice(0, 30));
+    }
+    function renderPending(list) {
+      document.getElementById('pending-tbody').innerHTML = list.map(e => `
+    <tr>
+      <td class="td-accent" style="font-family:var(--font-mono);font-size:11px;">${e.id}</td>
+      <td style="font-weight:500;">${e.nombre}</td>
+      <td class="td-dim" style="font-size:11px;">${e.area.substring(0, 30)}</td>
+      <td class="td-dim">${e.cat}</td>
+      <td class="td-num td-accent">$${e.sueldo.toLocaleString('es-MX', { minimumFractionDigits: 2 })}</td>
+      <td><button class="btn btn-secondary btn-sm" onclick="loadEnroll('${e.id}')">Enrolar</button></td>
+    </tr>`).join('');
+    }
+    function loadEnroll(id) {
+      const e = employees.find(x => x.id === id);
+      if (!e) return;
+      document.getElementById('enr-id').value = e.id;
+      document.getElementById('enr-nombre').value = e.nombre;
+      document.getElementById('enr-sueldo').value = e.sueldo;
+      showNotif('info', 'Empleado cargado', `${e.nombre} — ${e.id}`);
+    }
+
+    function capturePhoto() {
+      const box = document.getElementById('camera-box');
+      const content = document.getElementById('camera-content');
+      box.classList.add('captured');
+      content.innerHTML = `
+  <div style="text-align:center;">
+    <div style="font-size:48px; color:#19bc80;">
+      <i class="fi fi-rr-check"></i>
+    </div>
+    <div style="font-size:11px;color:var(--green);margin-top:6px;">
+      ✓ Fotografía capturada
+    </div>
+    <div style="font-size:10px;color:var(--text-dim);">
+      ${new Date().toLocaleTimeString('es-MX')}
+    </div>
+  </div>
+  `;
+      document.getElementById('retake-btn').style.display = 'block';
+      document.getElementById('step1-num').classList.add('done');
+      document.getElementById('step2-num').classList.remove('pending');
+      document.getElementById('step2-num').textContent = '2';
+      photoOk = true;
+      showNotif('success', 'Fotografía capturada', 'Imagen de alta resolución almacenada en expediente digital');
+    }
+    function resetPhoto() {
+      const box = document.getElementById('camera-box');
+      const content = document.getElementById('camera-content');
+      box.classList.remove('captured');
+      content.innerHTML = `<div class="camera-placeholder"></div><div class="camera-label">Clic para activar cámara</div>`;
+      document.getElementById('retake-btn').style.display = 'none';
+      photoOk = false;
+    }
+
+    function scanFingerprint() {
+      if (!photoOk) { showNotif('warn', 'Paso incompleto', 'Primero capture la fotografía del empleado'); return; }
+      const box = document.getElementById('fp-box');
+      const icon = document.getElementById('fp-icon');
+      const label = document.getElementById('fp-label');
+      if (box.classList.contains('captured')) return;
+      box.classList.add('scanning');
+      icon.textContent = '↺';
+      label.textContent = 'Escaneando... No retire el dedo';
+      setTimeout(() => {
+        box.classList.remove('scanning');
+        box.classList.add('captured');
+        icon.innerHTML = `
+  <div style="text-align:center;">
+    <div style="font-size:48px; color:#19bc80;">
+      <i class="fi fi-rr-check"></i>
+    </div>
+  </div>
+  `; 
+     label.textContent = 'Huella dactilar capturada';
+     label.style.color = '#19bc80';
+     const hash = Array.from({ length: 12 }, () => Math.floor(Math.random() * 16).toString(16)).join('').toUpperCase();
+     document.getElementById('fp-hash').textContent = hash.match(/.{4}/g).join('-');
+     document.getElementById('fp-result').style.display = 'block';
+     fpOk = true;
+     showNotif('success', 'Huella registrada', 'Minucias dactilares almacenadas — Detección de tejido vivo: POSITIVO');
+     }, 2000);
+    }
+
+    function saveEnrollment() {
+      const id = document.getElementById('enr-id').value.trim();
+      if (!id) { showNotif('warn', 'Faltan datos', 'Ingresa el número de empleado'); return; }
+      if (!photoOk) { showNotif('warn', 'Falta fotografía', 'Capture la fotografía del empleado'); return; }
+      if (!fpOk) { showNotif('warn', 'Falta huella', 'Escanee la huella dactilar'); return; }
+      const emp = employees.find(e => e.id === id);
+      if (emp) { emp.enrolled = true; pendingAll = pendingAll.filter(e => e.id !== id); }
+      document.getElementById('badge-enrol').textContent = pendingAll.length;
+      renderPending(pendingAll.slice(0, 30));
+      // reset form
+      photoOk = false; fpOk = false;
+      resetPhoto();
+      document.getElementById('fp-box').classList.remove('captured', 'scanning');
+      document.getElementById('fp-icon').textContent = '';
+      document.getElementById('fp-label').textContent = 'Clic para escanear huella';
+      document.getElementById('fp-result').style.display = 'none';
+      document.getElementById('step1-num').classList.remove('done');
+      document.getElementById('step2-num').classList.add('pending');
+      showNotif('success', 'Enrolamiento completado', `Expediente biométrico creado — ${id}`);
+    }
+
+    function previewDoc(input, previewId) { }
+
+    // ══════════════════════════════════════
+    // FIRMAS
+    // ══════════════════════════════════════
+    let firmaFilter = 'all';
+    let firmaSearch = '';
+    function initFirmas() {
+      renderFirmas();
+    }
+    function filterFirmas(q) { firmaSearch = q.toLowerCase(); renderFirmas(); }
+    function filterByTipo(t, el) { firmaFilter = t; document.querySelectorAll('.tabs .tab').forEach(x => x.classList.remove('active')); el.classList.add('active'); renderFirmas(); }
+    function renderFirmas() {
+      let list = employees.filter(e => e.firma_tipo !== 'sin_bio');
+      if (firmaFilter !== 'all') list = list.filter(e => e.firma_tipo === firmaFilter);
+      if (firmaSearch) list = list.filter(e => e.nombre.toLowerCase().includes(firmaSearch) || e.id.includes(firmaSearch));
+      list = list.slice(0, 50);
+      document.getElementById('firmas-tbody').innerHTML = list.map(e => `
+    <tr>
+      <td class="td-accent" style="font-family:var(--font-mono);font-size:10px;">${e.id}</td>
+      <td style="font-size:11px;font-weight:500;">${e.nombre.substring(0, 22)}</td>
+      <td class="td-dim" style="font-size:10px;">${e.area.substring(0, 20)}</td>
+      <td><span class="badge badge-${e.firma_tipo}">${e.firma_tipo === 'A' ? '✓ A' : e.firma_tipo === 'B' ? 'B' : e.firma_tipo === 'C' ? '⚠ C' : '—'}</span></td>
+      <td class="td-dim" style="font-size:10px;">${e.firma_tipo === 'B' || e.firma_tipo === 'C' ? '—' : e.hora}</td>
+    </tr>`).join('');
+    }
+
+    let valStep = 0;
+    function validateEmployee() {
+      const box = document.getElementById('val-box');
+      const icon = document.getElementById('val-icon');
+      const title = document.getElementById('val-title');
+      const sub = document.getElementById('val-sub');
+      if (box.classList.contains('validating')) return;
+      box.classList.add('validating');
+      icon.textContent = '';
+      title.textContent = 'Leyendo huella...';
+      sub.textContent = 'No retire el dedo del lector';
+      document.getElementById('emp-result').classList.remove('show');
+      document.getElementById('val-error').style.display = 'none';
+      setTimeout(() => {
+        box.classList.remove('validating');
+        // Random: 85% match, 15% not found
+        const match = Math.random() < 0.85;
+        if (match) {
+          const pool = employees.filter(e => e.enrolled && e.firma_tipo !== 'A');
+          const emp = pool[Math.floor(Math.random() * pool.length)];
+          box.classList.add('success');
+          icon.innerHTML = '<i class="fi fi-rr-check"></i>';
+          title.textContent = 'Identidad verificada';
+          sub.textContent = `Match biométrico confirmado · ${new Date().toLocaleTimeString('es-MX')}`;
+          const res = document.getElementById('emp-result');
+          document.getElementById('emp-avatar').textContent = emp.nombre.split(' ').map(w => w[0]).slice(0, 2).join('');
+          document.getElementById('emp-name').textContent = emp.nombre;
+          document.getElementById('emp-meta').textContent = `${emp.area.substring(0, 35)} · ${emp.cat}`;
+          document.getElementById('emp-id').textContent = `${emp.id} · $${emp.sueldo.toLocaleString('es-MX', { minimumFractionDigits: 2 })} MXN/mes`;
+          res._emp = emp;
+          res.classList.add('show');
+        } else {
+          box.classList.add('error');
+          icon.textContent = '❌';
+          title.textContent = 'Identidad no encontrada';
+          sub.textContent = 'El empleado no está registrado en SICAD';
+          document.getElementById('val-error').style.display = 'flex';
+        }
+        setTimeout(() => { box.classList.remove('success', 'error'); icon.textContent = ''; title.textContent = 'Colocar dedo en lector'; sub.textContent = 'El sistema identificará al empleado automáticamente'; }, 5000);
+      }, 1800);
+    }
+
+    function confirmFirma() {
+      const res = document.getElementById('emp-result');
+      const emp = res._emp;
+      if (!emp) return;
+      emp.firma_tipo = 'A';
+      res.classList.remove('show');
+      const aEl = document.getElementById('fs-A');
+      aEl.textContent = (parseInt(aEl.textContent.replace(',', '')) + 1).toLocaleString();
+      renderFirmas();
+      showNotif('success', 'Firma confirmada', `${emp.nombre} — Registro Tipo A generado con sello de tiempo`);
+    }
+
+    // ══════════════════════════════════════
+    // AUDITORIA
+    // ══════════════════════════════════════
+    function initAudit() {
+      // Populate area filter
+      const sel = document.getElementById('audit-area-select');
+      AREAS.slice(0, 12).forEach(a => { const o = document.createElement('option'); o.value = a; o.textContent = a.substring(0, 30); sel.appendChild(o); });
+      renderAudit();
+    }
+    function filterAudit(v) { currentAuditFilter = v; renderAudit(); }
+    function filterAuditArea(v) { currentAuditArea = v; renderAudit(); }
+    function renderAudit() {
+      let list = [...employees];
+      if (currentAuditFilter !== 'all') list = list.filter(e => e.firma_tipo === currentAuditFilter);
+      if (currentAuditArea !== 'all') list = list.filter(e => e.area === currentAuditArea);
+      const show = list.slice(0, 60);
+      document.getElementById('audit-count').textContent = `Mostrando ${show.length} de ${list.length} registros`;
+      document.getElementById('audit-tbody').innerHTML = show.map((e, i) => `
+    <tr>
+      <td class="td-dim" style="font-size:10px;">${i + 1}</td>
+      <td class="td-accent" style="font-family:var(--font-mono);font-size:10px;">${e.id}</td>
+      <td style="font-size:11px;font-weight:500;">${e.nombre.substring(0, 22)}</td>
+      <td class="td-dim" style="font-size:10px;">${e.area.substring(0, 22)}</td>
+      <td class="td-dim" style="font-size:10px;">${e.cat}</td>
+      <td class="td-num td-accent" style="font-size:11px;">$${e.sueldo.toLocaleString('es-MX', { minimumFractionDigits: 2 })}</td>
+      <td style="text-align:center;">${e.enrolled ? (e.firma_tipo === 'A' ? '✓' : '☓') : '⚠'}</td>
+      <td style="text-align:center;">${e.firma_tipo === 'A' || e.firma_tipo === 'C' ? '✓' : '☓'}</td>
+      <td><span class="badge badge-${e.firma_tipo === 'sin_bio' ? 'pending' : e.firma_tipo}">${e.firma_tipo === 'A' ? '✓ Tipo A' : e.firma_tipo === 'B' ? 'Tipo B' : e.firma_tipo === 'C' ? '⚠ Tipo C' : 'Sin bio'
+        }</span></td>
+      <td class="td-num" style="font-size:11px;">${e.firma_tipo === 'B' ? `<span style="color:var(--danger);">-$${DESCUENTO}</span>` : '—'}</td>
+    </tr>`).join('');
+    }
+
+    // ══════════════════════════════════════
+    // REPORTE
+    // ══════════════════════════════════════
+    function buildAreaStats() {
+      return AREAS.map(area => {
+        const emps = employees.filter(e => e.area === area);
+        if (!emps.length) return null;
+        const enrolled = emps.filter(e => e.enrolled).length;
+        const tipoA = emps.filter(e => e.firma_tipo === 'A').length;
+        const tipoB = emps.filter(e => e.firma_tipo === 'B').length;
+        const tipoC = emps.filter(e => e.firma_tipo === 'C').length;
+        const masa = emps.reduce((s, e) => s + e.sueldo, 0);
+        const descuentos = tipoB * DESCUENTO;
+        return { area, headcount: emps.length, enrolled, tipoA, tipoB, tipoC, masa, descuentos };
+      }).filter(Boolean);
+    }
+    let reportSort = 'anomalias';
+    function sortReport(s, el) { reportSort = s; document.querySelectorAll('.tabs .tab').forEach(x => x.classList.remove('active')); el.classList.add('active'); renderReport(); }
+    function initReport() { renderReport(); }
+    function renderReport() {
+      let stats = buildAreaStats();
+      if (reportSort === 'anomalias') stats.sort((a, b) => b.tipoC - a.tipoC);
+      else if (reportSort === 'masa') stats.sort((a, b) => b.masa - a.masa);
+      else stats.sort((a, b) => b.headcount - a.headcount);
+      const maxC = Math.max(...stats.map(s => s.tipoC));
+      const maxM = Math.max(...stats.map(s => s.masa));
+      document.getElementById('report-body').innerHTML = stats.slice(0, 16).map(s => `
+    <div class="dept-row">
+      <div class="dept-name">${s.area.substring(0, 32)}<br><span style="font-size:10px;color:var(--bg);">${s.headcount} elementos · ${s.enrolled} enrolados</span></div>
+      <div class="dept-bars">
+        <div style="flex:3;">
+          <div style="font-size:9px;color:var(--bg);margin-bottom:2px;">Tipo A / B / C</div>
+          <div style="display:flex;gap:2px;height:6px;">
+            <div style="flex:${s.tipoA};background:var(--green);border-radius:3px 0 0 3px;min-width:2px;"></div>
+            <div style="flex:${s.tipoB};background:var(--accent2);min-width:${s.tipoB ? '2px' : '0'};"></div>
+            <div style="flex:${s.tipoC};background:var(--danger);border-radius:0 3px 3px 0;min-width:${s.tipoC ? '2px' : '0'};"></div>
+          </div>
+        </div>
+      </div>
+      <div class="dept-nums">
+        <div class="dept-num td-green">${s.tipoA}</div>
+        <div class="dept-num" style="color:var(--accent2);">${s.tipoB}</div>
+        <div class="dept-num td-danger">${s.tipoC}</div>
+        <div class="dept-num td-accent" style="width:70px;font-size:10px;">$${(s.masa / 1000).toFixed(0)}K</div>
+      </div>
+    </div>`).join('');
+    }
+
+    // ══════════════════════════════════════
+    // EXPEDIENTES
+    // ══════════════════════════════════════
+    function initExpedientes() { renderExpedientes(); }
+    function filterExpedientes(q) { expSearch = q.toLowerCase(); renderExpedientes(); }
+    function filterExpedientesTipo(v) { expFilter = v; renderExpedientes(); }
+    function renderExpedientes() {
+      let list = [...employees];
+      if (expFilter === 'true') list = list.filter(e => e.enrolled);
+      else if (expFilter === 'false') list = list.filter(e => !e.enrolled);
+      if (expSearch) list = list.filter(e => e.nombre.toLowerCase().includes(expSearch) || e.id.includes(expSearch) || e.area.toLowerCase().includes(expSearch));
+      document.getElementById('exp-count').textContent = `${list.length.toLocaleString()} registros`;
+      document.getElementById('exp-tbody').innerHTML = list.slice(0, 60).map(e => `
+    <tr>
+      <td class="td-accent" style="font-family:var(--font-mono);font-size:10px;">${e.id}</td>
+      <td style="font-size:11px;font-weight:500;">${e.nombre}</td>
+      <td class="td-dim" style="font-size:10px;">${e.area.substring(0, 28)}</td>
+      <td class="td-dim" style="font-size:10px;">${e.cat}</td>
+      <td class="td-dim" style="font-size:10px;">${e.tipo}</td>
+      <td class="td-num td-accent" style="font-size:11px;">$${e.sueldo.toLocaleString('es-MX', { minimumFractionDigits: 2 })}</td>
+      <td class="td-dim" style="font-size:10px;">${e.ingreso}</td>
+      <td>${e.enrolled ? '<span class="badge badge-enrolled">✓ Enrolado</span>' : '<span class="badge badge-pending">Pendiente</span>'}</td>
+    </tr>`).join('');
+    }
+
+    // ══════════════════════════════════════
+    // EXPORT
+    // ══════════════════════════════════════
+    function exportReport() {
+      const stats = buildAreaStats();
+      const header = 'Area,Headcount,Enrolados,TipoA,TipoB,TipoC,MasaSalarial,Descuentos\n';
+      const rows = stats.map(s => `"${s.area}",${s.headcount},${s.enrolled},${s.tipoA},${s.tipoB},${s.tipoC},${s.masa.toFixed(2)},${s.descuentos.toFixed(2)}`).join('\n');
+      const blob = new Blob([header + rows], { type: 'text/csv' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'SICAD_Reporte_Junio2025.csv';
+      a.click();
+      showNotif('success', 'Reporte exportado', 'SICAD_Reporte_Junio2025.csv descargado correctamente');
+    }
+
+    // ══════════════════════════════════════
+    // NOTIFICATIONS
+    // ══════════════════════════════════════
+    let notifTimer;
+    function showNotif(type, title, body) {
+      const n = document.getElementById('notif');
+      const icons = { success: '✅', warn: '⚠️', info: 'ℹ️', danger: '🚨' };
+      document.getElementById('notif-icon').textContent = icons[type] || 'ℹ️';
+      document.getElementById('notif-title').textContent = title;
+      document.getElementById('notif-body').textContent = body;
+      n.classList.add('show');
+      clearTimeout(notifTimer);
+      notifTimer = setTimeout(() => n.classList.remove('show'), 4000);
+    }
+  </script>
+</body>
+
+</html>
